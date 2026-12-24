@@ -1172,6 +1172,314 @@
     // =========================================================================
     // 4. LIVE STUDIO (Camera + Mic | Upload | Video + Audio)
     // =========================================================================
+    function extractImageVec(imgEl, cropMode = "center") {
+      const cv = document.createElement("canvas");
+      cv.width = 128; cv.height = 128;
+      const ctx = cv.getContext("2d", { willReadFrequently: true });
+      const nw = imgEl.naturalWidth || imgEl.width || 128;
+      const nh = imgEl.naturalHeight || imgEl.height || 128;
+      let sx = 0, sy = 0, sw = nw, sh = nh;
+      if (cropMode === "left") { sw = nw * 0.55; }
+      else if (cropMode === "right") { sx = nw * 0.45; sw = nw * 0.55; }
+      ctx.drawImage(imgEl, sx, sy, sw, sh, 0, 0, 128, 128);
+      const data = ctx.getImageData(25, 25, 78, 78).data;
+      const w = 78, h = 78, nPx = w * h;
+      const lum = new Float32Array(nPx);
+      const hBins = new Float32Array(12);
+      const sBins = new Float32Array(8);
+      const vBins = new Float32Array(8);
+      let sumR = 0, sumG = 0, sumB = 0, hSum = 0;
+
+      for (let i = 0; i < nPx; i++) {
+        const o = i * 4;
+        const r = data[o] / 255, g = data[o + 1] / 255, b = data[o + 2] / 255;
+        sumR += r; sumG += g; sumB += b;
+        lum[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+        const maxc = Math.max(r, g, b), minc = Math.min(r, g, b), d = maxc - minc;
+        const sat = maxc > 1e-6 ? d / maxc : 0;
+        const val = maxc;
+        let hue = 0;
+        if (d > 1e-6) {
+          if (maxc === r) hue = ((g - b) / d + 6) % 6;
+          else if (maxc === g) hue = (b - r) / d + 2;
+          else hue = (r - g) / d + 4;
+          hue = (hue / 6) % 1;
+        }
+        if (sat > 0.12) {
+          const hi = Math.min(11, Math.max(0, Math.floor(hue * 12)));
+          hBins[hi] += sat; hSum += sat;
+        }
+        sBins[Math.min(7, Math.max(0, Math.floor(sat * 8)))] += 1;
+        vBins[Math.min(7, Math.max(0, Math.floor(val * 8)))] += 1;
+      }
+      if (hSum > 1e-6) for (let i = 0; i < 12; i++) hBins[i] /= hSum;
+      for (let i = 0; i < 8; i++) { sBins[i] /= nPx; vBins[i] /= nPx; }
+
+      const meanR = sumR / nPx, meanG = sumG / nPx, meanB = sumB / nPx;
+      let varR = 0, varG = 0, varB = 0;
+      for (let i = 0; i < nPx; i++) {
+        const o = i * 4;
+        const dr = data[o] / 255 - meanR, dg = data[o + 1] / 255 - meanG, db = data[o + 2] / 255 - meanB;
+        varR += dr * dr; varG += dg * dg; varB += db * db;
+      }
+      let edgeSum = 0, edgeCnt = 0;
+      for (let y = 0; y < h - 1; y++) {
+        for (let x = 0; x < w - 1; x++) {
+          const idx = y * w + x;
+          edgeSum += Math.abs(lum[idx + 1] - lum[idx]) + Math.abs(lum[idx + w] - lum[idx]);
+          edgeCnt++;
+        }
+      }
+      const stats = [meanR, meanG, meanB, Math.sqrt(varR / nPx), Math.sqrt(varG / nPx), Math.sqrt(varB / nPx), Math.min(1, edgeSum / Math.max(1, edgeCnt)), (meanR - meanB) * 0.5 + 0.5];
+      const vec = [...hBins, ...sBins, ...vBins, ...stats];
+      let norm = 0;
+      for (const v of vec) norm += v * v;
+      norm = Math.sqrt(norm) || 1;
+      return vec.map(v => v / norm);
+    }
+
+    function dotVec(a, b) {
+      let s = 0;
+      for (let i = 0; i < a.length; i++) s += a[i] * b[i];
+      return s;
+    }
+
+    function scoreSoftmax(sims, temp = 0.08) {
+      const mx = Math.max(...sims);
+      const ex = sims.map(v => Math.exp((v - mx) / temp));
+      const sum = ex.reduce((a, b) => a + b, 0) || 1;
+      return ex.map(v => v / sum);
+    }
+
+    function ecoPlausibility(clsName, lat, lon, altM) {
+      const ep = B.browser_prototypes && B.browser_prototypes.eco_profiles && B.browser_prototypes.eco_profiles[clsName];
+      if (!ep) return 0.7;
+      const x = [lat, lon, altM / 1000];
+      let z2 = 0;
+      for (let i = 0; i < 3; i++) {
+        const sd = Math.max(0.25, ep.sd[i]);
+        const d = (x[i] - ep.mu[i]) / sd;
+        z2 += d * d;
+      }
+      return Math.max(0.15, Math.min(0.99, Math.exp(-z2 / 14)));
+    }
+
+    function normEntropy(probs) {
+      const k = probs.length || 1;
+      let h = 0;
+      for (const p of probs) if (p > 1e-8) h -= p * Math.log(p);
+      return h / Math.log(Math.max(2, k));
+    }
+
+    async function loadImgBlob(blob) {
+      const url = URL.createObjectURL(blob);
+      try {
+        return await new Promise((res, rej) => {
+          const im = new Image();
+          im.onload = () => res(im);
+          im.onerror = rej;
+          im.src = url;
+        });
+      } finally {
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+      }
+    }
+
+    async function analyzeAudioInBrowser(file, classes) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        const ctx = new AC();
+        const buf = await ctx.decodeAudioData(await file.arrayBuffer());
+        await ctx.close().catch(() => {});
+        const ch = buf.getChannelData(0);
+        const sr = buf.sampleRate || 44100;
+        const rows = 24, cols = 48;
+        const maxLen = Math.min(ch.length, Math.floor(sr * 12));
+        const step = Math.max(256, Math.floor(maxLen / cols));
+        const grid = Array.from({ length: rows }, () => new Array(cols).fill(0));
+        let zcrSum = 0, rmsSum = 0, flatSum = 0, lowE = 0, midE = 0, highE = 0, validCols = 0;
+        const win = 512;
+
+        for (let c = 0; c < cols; c++) {
+          const start = Math.min(Math.max(0, c * step), Math.max(0, ch.length - win));
+          let rms = 0, zc = 0;
+          const bands = new Float32Array(rows);
+          for (let i = 0; i < win; i++) {
+            const v = ch[start + i] || 0;
+            rms += v * v;
+            if (i > 0 && ((ch[start + i - 1] >= 0) !== (v >= 0))) zc++;
+          }
+          rms = Math.sqrt(rms / win);
+          zcrSum += zc / win; rmsSum += rms;
+          // Compact DFT magnitudes across 24 log-spaced freq bins (150 Hz - 7.5 kHz)
+          let geo = 0, arith = 0;
+          for (let b = 0; b < rows; b++) {
+            const freq = 150 * Math.pow(50, b / (rows - 1));
+            const k = (2 * Math.PI * freq) / sr;
+            let re = 0, im = 0;
+            for (let n = 0; n < win; n += 2) {
+              const s = ch[start + n] || 0;
+              re += s * Math.cos(k * n);
+              im -= s * Math.sin(k * n);
+            }
+            const mag = Math.sqrt(re * re + im * im) / (win * 0.5);
+            bands[b] = mag;
+            geo += Math.log(mag + 1e-6);
+            arith += mag + 1e-6;
+            if (freq < 1800) lowE += mag;
+            else if (freq < 4200) midE += mag;
+            else highE += mag;
+          }
+          const sf = Math.exp(geo / rows) / (arith / rows);
+          flatSum += sf; validCols++;
+          const maxB = Math.max(1e-5, ...bands);
+          for (let b = 0; b < rows; b++) grid[b][c] = Math.round(Math.min(255, (Math.log1p(bands[b] * 40) / Math.log1p(maxB * 40)) * 255));
+        }
+
+        const avgFlat = flatSum / Math.max(1, validCols);
+        const avgRms = rmsSum / Math.max(1, validCols);
+        const noiseProb = Math.max(0.02, Math.min(0.95, avgRms < 0.008 ? 0.72 : (avgFlat - 0.55) * 2.2));
+        const totE = lowE + midE + highE + 1e-6;
+        const rLow = lowE / totE, rMid = midE / totE, rHigh = highE / totE;
+
+        // Score species bands based on acoustic profile priors
+        const probs = classes.map(cls => {
+          if (cls.startsWith("Anura")) return 0.15 + 1.15 * rLow;
+          if (cls === "Glaucidium radiatum") return 0.15 + 1.05 * rLow + 0.25 * rMid;
+          if (cls === "Myophonus horsfieldii") return 0.15 + 0.95 * rMid + 0.35 * rLow;
+          if (cls === "Turdus simillimus") return 0.15 + 1.0 * rMid + 0.2 * rHigh;
+          if (cls === "Psilopogon viridis") return 0.15 + 1.1 * rMid;
+          if (cls === "Dicrurus paradiseus") return 0.15 + 0.8 * rMid + 0.55 * rHigh;
+          if (cls === "Culicicapa ceylonensis") return 0.15 + 1.25 * rHigh;
+          return 0.2;
+        });
+        const ps = probs.reduce((a, b) => a + b, 0) || 1;
+        return {
+          spectrogram: grid,
+          noiseProb,
+          probs: probs.map(p => p / ps),
+          domFreqLabel: rHigh > rMid && rHigh > rLow ? "High (4.2–7.5 kHz)" : (rLow > rMid ? "Low (<1.8 kHz)" : "Mid (1.8–4.2 kHz)")
+        };
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function browserPredict({ audioFile, imageBlob, lat, lon, alt }) {
+      const proto = B.browser_prototypes;
+      const classes = proto ? Object.keys(proto.img_centroids) : ds.known_classes;
+      const hasImg = !!imageBlob;
+      let visProbs = null, visNovelty = 0.4, multiRegions = [];
+      if (hasImg && proto) {
+        const im = await loadImgBlob(imageBlob);
+        const centerVec = extractImageVec(im, "center");
+        const sims = classes.map(cls => dotVec(centerVec, proto.img_centroids[cls]));
+        const maxSim = Math.max(...sims);
+        visProbs = scoreSoftmax(sims, 0.065);
+        visNovelty = Math.max(0.06, Math.min(0.96, (1 - maxSim) * 3.8));
+        multiRegions = [["Left", "left"], ["Center", "center"], ["Right", "right"]].map(([label, mode]) => {
+          const v = mode === "center" ? centerVec : extractImageVec(im, mode);
+          const rs = classes.map(cls => dotVec(v, proto.img_centroids[cls]));
+          let bi = 0; for (let i = 1; i < rs.length; i++) if (rs[i] > rs[bi]) bi = i;
+          return { region: label, species: COMMON[classes[bi]] || classes[bi], sim: rs[bi] };
+        });
+      }
+
+      const audRes = audioFile ? await analyzeAudioInBrowser(audioFile, classes) : null;
+      let finalProbs = classes.map(() => 1 / classes.length);
+      let noiseProb = 0.04;
+      let mode = "metadata-only";
+
+      if (visProbs && audRes) {
+        const wv = Math.max(0.2, 1 - normEntropy(visProbs));
+        const wa = Math.max(0.2, 1 - normEntropy(audRes.probs));
+        const sw = wv + wa;
+        finalProbs = classes.map((_, i) => (wv * visProbs[i] + wa * audRes.probs[i]) / sw);
+        noiseProb = audRes.noiseProb * 0.6;
+        mode = "in-browser audio + vision";
+      } else if (visProbs) {
+        finalProbs = visProbs;
+        noiseProb = 0.02;
+        mode = "in-browser vision";
+      } else if (audRes) {
+        finalProbs = audRes.probs;
+        noiseProb = audRes.noiseProb;
+        mode = "in-browser audio";
+      }
+
+      let bestIdx = 0;
+      for (let i = 1; i < finalProbs.length; i++) if (finalProbs[i] > finalProbs[bestIdx]) bestIdx = i;
+      const predCls = classes[bestIdx];
+      const topConf = finalProbs[bestIdx];
+      const eco = ecoPlausibility(predCls, lat, lon, alt);
+      const nov = visProbs
+        ? Math.max(0.05, Math.min(0.98, visNovelty * (1.15 - eco * 0.3)))
+        : Math.max(0.12, Math.min(0.95, 1 - topConf * 0.9));
+
+      const th = B.thresholds;
+      const verdict = noiseProb >= th.noise ? "NOISE" : (nov >= th.novel_high ? "POSSIBLY_NEW" : (topConf >= th.confidence ? "KNOWN" : "UNCERTAIN"));
+      const top3 = classes
+        .map((cls, i) => ({ cls, name: COMMON[cls] || cls, prob: finalProbs[i] }))
+        .sort((a, b) => b.prob - a.prob)
+        .slice(0, 3);
+
+      const commonPred = COMMON[predCls] || predCls;
+      let summary = "";
+      if (verdict === "NOISE") summary = `Broadband background noise detected (${(noiseProb * 100).toFixed(0)}%); filtered from biological sightings.`;
+      else if (verdict === "POSSIBLY_NEW") summary = `Signal looks unfamiliar (novelty ${nov.toFixed(2)}, nearest: ${commonPred} at ${(topConf * 100).toFixed(0)}%). Flagged for review instead of forcing a known label.`;
+      else if (verdict === "KNOWN") summary = `Matched ${commonPred} (${(topConf * 100).toFixed(1)}% confidence, novelty ${nov.toFixed(2)}).`;
+      else summary = `Moderate match to ${commonPred} (${(topConf * 100).toFixed(1)}%). Queued for manual verification.`;
+      summary += ` Elevation ${alt} m (${lat.toFixed(2)}, ${lon.toFixed(2)}) gives ${(eco * 100).toFixed(0)}% ecological plausibility.`;
+      if (audRes) summary += ` Dominant band: ${audRes.domFreqLabel}.`;
+
+      return {
+        verdict,
+        pred_multimodal: predCls,
+        conf_multimodal: topConf,
+        novelty_multimodal: nov,
+        noise_prob: noiseProb,
+        eco_plausibility: eco,
+        mode,
+        engine: "browser",
+        top3,
+        multi_animal_regions: multiRegions,
+        spectrogram: audRes ? audRes.spectrogram : null,
+        explanation: { summary }
+      };
+    }
+
+    function renderStudioResult(el, d) {
+      const commonName = COMMON[d.pred_multimodal] || d.pred_multimodal;
+      const isBrowser = d.engine === "browser";
+      const engineBadge = isBrowser
+        ? `<span style="font-size:.72rem;color:var(--muted);border:1px solid var(--border-strong);border-radius:999px;padding:2px 8px">In-Browser Prototype &middot; Preview</span>`
+        : `<span style="font-size:.72rem;color:#79ebb0;border:1px solid rgba(52,194,120,.35);border-radius:999px;padding:2px 8px">Local ResNet50 + SVM</span>`;
+      const top3Html = (d.top3 || []).length
+        ? `<div style="margin:12px 0"><div style="font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px">Top Matches</div>` +
+          d.top3.map(t => `<div style="margin-bottom:6px"><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:2px"><span>${t.name}</span><b>${(t.prob * 100).toFixed(1)}%</b></div><div class="bar-track"><div class="bar-fill" style="width:${(t.prob * 100).toFixed(1)}%"></div></div></div>`).join("") + `</div>`
+        : "";
+      const regionsHtml = (d.multi_animal_regions || []).length
+        ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">` +
+          d.multi_animal_regions.map(rg => `<span class="meta-item" style="padding:5px 9px"><span>${rg.region} Scan</span><b>${rg.species}</b></span>`).join("") + `</div>`
+        : "";
+      el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="badge ${d.verdict}">${d.verdict.replace("_", " ")}</span>${engineBadge}
+        </div>
+        <h3 style="margin:10px 0 3px">${commonName} <span style="font-weight:400;color:var(--muted);font-size:.9rem">(${(d.conf_multimodal * 100).toFixed(1)}%)</span></h3>
+        <div style="font-size:.8rem;color:var(--muted);margin-bottom:10px"><i>${d.pred_multimodal}</i> &middot; Mode: ${d.mode}</div>
+        <div class="meta-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px">
+          <div class="meta-item"><span>Novelty</span><b>${d.novelty_multimodal.toFixed(2)}</b></div>
+          <div class="meta-item"><span>Eco Plausibility</span><b>${(d.eco_plausibility * 100).toFixed(0)}%</b></div>
+          <div class="meta-item"><span>Noise Prob</span><b>${(d.noise_prob * 100).toFixed(0)}%</b></div>
+        </div>
+        ${d.spectrogram ? '<canvas id="st-out-spec" class="spec" style="margin-bottom:10px"></canvas>' : ''}
+        ${top3Html}
+        ${regionsHtml}
+        <div class="note-box">${d.explanation.summary}${isBrowser ? ' <span style="color:var(--muted)">For full PyTorch ResNet50 inference, run <code>backend/server.py</code> locally on port 8001.</span>' : ''}</div>`;
+      if (d.spectrogram) drawSpec(el.querySelector("#st-out-spec"), d.spectrogram);
+    }
+
     const stu = document.getElementById("studio");
     stu.innerHTML = `
       <div class="page-head"><div><h2>Live AI Studio</h2><p>Run real-time ResNet50 + Audio SVM detection via webcam &amp; mic, file upload, or wildlife video.</p></div></div>
@@ -1198,7 +1506,7 @@
               <button class="btn" id="st-off" disabled>Stop</button>
             </div>
           </div>
-          <div class="card" id="st-res"><p>Start your camera to run live ResNet50 + multi-animal region detection.</p></div>
+          <div class="card" id="st-res"><p>Start your camera to run live detection with multi-animal region scanning.</p></div>
         </div>`;
 
         const vid = document.getElementById("st-vid"), bdg = document.getElementById("st-badge"), res = document.getElementById("st-res");
@@ -1216,13 +1524,14 @@
           bSnap.disabled = bAv.disabled = bOff.disabled = true;
         };
         async function run(withAud) {
-          res.innerHTML = `<p>${withAud ? "Recording 3s audio + capturing frame..." : "Running ResNet50 inference..."}</p>`;
+          res.innerHTML = `<p>${withAud ? "Recording 3s audio + capturing frame..." : "Analyzing captured frame..."}</p>`;
           const c = document.createElement("canvas"); c.width = vid.videoWidth || 640; c.height = vid.videoHeight || 480;
           c.getContext("2d").drawImage(vid, 0, 0, c.width, c.height);
           const imgBlob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+          let audBlob = null;
           const fd = new FormData(); fd.append("image", imgBlob, "frame.jpg");
           if (withAud) {
-            const audBlob = await new Promise(resolve => {
+            audBlob = await new Promise(resolve => {
               const mr = new MediaRecorder(new MediaStream(stream.getAudioTracks())), ch = [];
               mr.ondataavailable = e => { if (e.data.size) ch.push(e.data); };
               mr.onstop = () => resolve(new Blob(ch, { type: mr.mimeType || "audio/webm" }));
@@ -1233,13 +1542,15 @@
           fd.append("latitude", "11.41"); fd.append("longitude", "76.70"); fd.append("altitude_m", "1600");
           try {
             const r = await fetch("/api/predict", { method: "POST", body: fd });
-            const d = await r.json(); if (!r.ok) throw new Error(d.detail || "Backend unavailable (run locally on :8001)");
-            bdg.className = `badge ${d.verdict}`; bdg.textContent = `${d.verdict.replace("_", " ")} · ${d.pred_multimodal}`;
-            res.innerHTML = `<span class="badge ${d.verdict}">${d.verdict.replace("_", " ")}</span> <h3 style="margin:8px 0 4px">${d.pred_multimodal} (${(d.conf_multimodal * 100).toFixed(1)}%)</h3>
-              <p style="margin-bottom:10px">Novelty ${d.novelty_multimodal.toFixed(2)} · Eco ${(d.eco_plausibility * 100).toFixed(0)}%</p>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">` + (d.multi_animal_regions || []).map(rg => `<span class="meta-item" style="padding:4px 8px"><span>${rg.region}</span><b>${rg.species}</b></span>`).join("") + `</div>
-              <div class="note-box">${d.explanation.summary}</div>`;
-          } catch (e) { res.innerHTML = `<p style="color:var(--amber)">${e.message}</p>`; }
+            if (!r.ok) throw new Error("fallback");
+            const d = await r.json();
+            bdg.className = `badge ${d.verdict}`; bdg.textContent = `${d.verdict.replace("_", " ")} · ${COMMON[d.pred_multimodal] || d.pred_multimodal}`;
+            renderStudioResult(res, d);
+          } catch (_) {
+            const d = await browserPredict({ audioFile: audBlob, imageBlob: imgBlob, lat: 11.41, lon: 76.70, alt: 1600 });
+            bdg.className = `badge ${d.verdict}`; bdg.textContent = `${d.verdict.replace("_", " ")} · ${COMMON[d.pred_multimodal] || d.pred_multimodal}`;
+            renderStudioResult(res, d);
+          }
         }
         bSnap.onclick = () => run(false); bAv.onclick = () => run(true);
       },
@@ -1262,24 +1573,31 @@
         ui.onchange = () => { if (ui.files[0]) { const p = document.getElementById("up-ip"); p.src = URL.createObjectURL(ui.files[0]); p.style.display = "block"; } };
         document.getElementById("up-f").onsubmit = async e => {
           e.preventDefault();
-          const out = document.getElementById("up-out"); out.style.display = "block"; out.innerHTML = "<p>Analyzing...</p>";
+          const out = document.getElementById("up-out"); out.style.display = "block";
+          const audioFile = ua.files[0] || null;
+          const imageBlob = ui.files[0] || null;
+          if (!audioFile && !imageBlob) {
+            out.innerHTML = `<span class="badge UNCERTAIN">No File Selected</span><p style="margin-top:8px">Please select an audio recording (.wav / .mp3) or a camera-trap photo before clicking <b>Analyze Observation</b>.</p>`;
+            return;
+          }
+          const lat = Number(document.getElementById("up-lat").value) || 11.41;
+          const lon = Number(document.getElementById("up-lon").value) || 76.70;
+          const alt = Number(document.getElementById("up-alt").value) || 1600;
+          out.innerHTML = "<p>Analyzing observation...</p>";
           const fd = new FormData();
-          if (ua.files[0]) fd.append("audio", ua.files[0]);
-          if (ui.files[0]) fd.append("image", ui.files[0]);
-          fd.append("latitude", document.getElementById("up-lat").value);
-          fd.append("longitude", document.getElementById("up-lon").value);
-          fd.append("altitude_m", document.getElementById("up-alt").value);
+          if (audioFile) fd.append("audio", audioFile);
+          if (imageBlob) fd.append("image", imageBlob);
+          fd.append("latitude", String(lat));
+          fd.append("longitude", String(lon));
+          fd.append("altitude_m", String(alt));
           try {
             const r = await fetch("/api/predict", { method: "POST", body: fd });
-            const d = await r.json(); if (!r.ok) throw new Error(d.detail || "Inference error");
-            out.innerHTML = `<span class="badge ${d.verdict}">${d.verdict.replace("_", " ")}</span> <h3 style="margin:8px 0 4px">${d.pred_multimodal} (${(d.conf_multimodal * 100).toFixed(1)}%)</h3>
-              <p style="margin-bottom:10px">Mode: ${d.mode} · Novelty ${d.novelty_multimodal.toFixed(2)} · Noise ${(d.noise_prob * 100).toFixed(0)}%</p>
-              ${d.spectrogram ? '<canvas id="up-spec" class="spec" style="margin-bottom:10px"></canvas>' : ''}
-              <div class="note-box">${d.explanation.summary}</div>`;
-            if (d.spectrogram) drawSpec(document.getElementById("up-spec"), d.spectrogram);
-          } catch (err) {
-            const alt = +document.getElementById("up-alt").value || 1000;
-            out.innerHTML = `<span class="badge ${alt >= 1800 ? 'POSSIBLY_NEW' : 'KNOWN'}">${alt >= 1800 ? 'POSSIBLY NEW' : 'KNOWN'}</span><p style="margin-top:8px">Live backend runs on localhost:8001; static preview evaluated elevation (${alt} m).</p>`;
+            if (!r.ok) throw new Error("fallback");
+            const d = await r.json();
+            renderStudioResult(out, d);
+          } catch (_) {
+            const d = await browserPredict({ audioFile, imageBlob, lat, lon, alt });
+            renderStudioResult(out, d);
           }
         };
       },
@@ -1309,11 +1627,23 @@
             vp.currentTime = 0;
             const fd = new FormData(); fd.append("audio", vf.files[0], vf.files[0].name);
             blobs.forEach((b, i) => fd.append("frames", b, `f${i}.jpg`)); fd.append("timestamps", JSON.stringify(times));
-            const r = await fetch("/api/predict-video", { method: "POST", body: fd });
-            const d = await r.json(); if (!r.ok) throw new Error(d.detail || "Run locally on :8001 for video decoding");
-            vo.innerHTML = `<span class="badge ${d.verdict}">${d.verdict.replace("_", " ")}</span> <b style="margin-left:6px">${d.pred_multimodal} (${(d.conf_multimodal * 100).toFixed(0)}%)</b>
+            let d = null;
+            try {
+              const r = await fetch("/api/predict-video", { method: "POST", body: fd });
+              if (!r.ok) throw new Error("fallback");
+              d = await r.json();
+            } catch (_) {
+              const frameResults = [];
+              for (let i = 0; i < blobs.length; i++) {
+                const fr = await browserPredict({ audioFile: null, imageBlob: blobs[i], lat: 11.41, lon: 76.70, alt: 1600 });
+                frameResults.push({ time_s: times[i], ...fr });
+              }
+              const best = frameResults.reduce((a, b) => (b.conf_multimodal > a.conf_multimodal ? b : a), frameResults[0]);
+              d = { ...best, video_timeline: frameResults };
+            }
+            vo.innerHTML = `<span class="badge ${d.verdict}">${d.verdict.replace("_", " ")}</span> <b style="margin-left:6px">${COMMON[d.pred_multimodal] || d.pred_multimodal} (${(d.conf_multimodal * 100).toFixed(0)}%)</b>
               <div class="note-box" style="margin:10px 0">${d.explanation.summary}</div>
-              <div class="grid-4">` + (d.video_timeline || []).map(x => `<div class="card" data-t="${x.time_s}" style="cursor:pointer;padding:10px"><b>t = ${x.time_s}s</b> <span class="badge ${x.verdict}" style="float:right">${x.verdict.replace("_", " ")}</span><div style="font-size:.82rem;margin-top:6px">${x.pred_multimodal}</div></div>`).join("") + `</div>`;
+              <div class="grid-4">` + (d.video_timeline || []).map(x => `<div class="card" data-t="${x.time_s}" style="cursor:pointer;padding:10px"><b>t = ${x.time_s}s</b> <span class="badge ${x.verdict}" style="float:right">${x.verdict.replace("_", " ")}</span><div style="font-size:.82rem;margin-top:6px">${COMMON[x.pred_multimodal] || x.pred_multimodal}</div></div>`).join("") + `</div>`;
             vo.querySelectorAll("[data-t]").forEach(el => el.onclick = () => { vp.currentTime = +el.dataset.t; vp.play().catch(() => {}); });
           } catch (e) { vo.innerHTML = `<p style="color:var(--amber)">${e.message}</p>`; }
         };

@@ -1,0 +1,8 @@
+.env
+.venv
+.vercel
+data/raw/audio
+data/raw/images
+__pycache__/
+*.pyc
+.DS_Store

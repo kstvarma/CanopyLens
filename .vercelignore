@@ -1,0 +1,9 @@
+.env
+.venv
+.git
+data/raw/audio
+data/processed/features_cache.npz
+scripts
+backend
+__pycache__
+*.pyc

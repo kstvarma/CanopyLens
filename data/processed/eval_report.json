@@ -1,0 +1,1496 @@
+{
+  "dataset": {
+    "wildlife_audio_clips": 227,
+    "noise_audio_clips": 40,
+    "species_images": 240,
+    "known_species_count": 10,
+    "held_out_unknown_species": [
+      "Ficedula nigrorufa",
+      "Ocyceros griseus"
+    ],
+    "known_species": [
+      "Culicicapa ceylonensis",
+      "Dicrurus paradiseus",
+      "Duttaphrynus melanostictus",
+      "Glaucidium radiatum",
+      "Hoplobatrachus tigerinus",
+      "Microhyla ornata",
+      "Myophonus horsfieldii",
+      "Polypedates maculatus",
+      "Psilopogon viridis",
+      "Turdus simillimus"
+    ]
+  },
+  "metrics": {
+    "audio_only_known_accuracy": 0.7755,
+    "vision_only_known_accuracy_clean": 0.24,
+    "vision_only_known_accuracy_blurred_occluded": 0.2,
+    "audio_vision_known_accuracy": 0.7755,
+    "multimodal_known_accuracy": 0.7755,
+    "unknown_auroc_audio_only": 0.7362,
+    "unknown_auroc_multimodal": 0.7219,
+    "noise_rejection_rate": 1.0,
+    "unknown_flagged_non_known_rate": 0.6,
+    "unknown_wrongly_called_known_rate": 0.325
+  },
+  "ablation": [
+    {
+      "modality": "Vision only (blurred + occluded)",
+      "known_acc": 0.2,
+      "notes": "Simulated foliage/motion blur stress test"
+    },
+    {
+      "modality": "Vision only (clean iNaturalist)",
+      "known_acc": 0.24,
+      "notes": "178-dim center-weighted HSV/RGB + HOG"
+    },
+    {
+      "modality": "Audio only (Western Ghats bioacoustics)",
+      "known_acc": 0.7755,
+      "notes": "136-dim mel-spectrogram + spectral descriptors"
+    },
+    {
+      "modality": "Audio + Vision fusion",
+      "known_acc": 0.7755,
+      "notes": "Confidence-weighted conflict resolution"
+    },
+    {
+      "modality": "Audio + Vision + Ecological Metadata",
+      "known_acc": 0.7755,
+      "notes": "Full multimodal + elevation/location plausibility"
+    }
+  ],
+  "thresholds": {
+    "noise": 0.55,
+    "novel_high": 0.4583,
+    "confidence": 0.52
+  },
+  "clustering": {
+    "method": "Self-Supervised Denoising Autoencoder (16-dim bottleneck) + KMeans",
+    "unfamiliar_count": 65,
+    "n_clusters": 3,
+    "silhouette_score": 0.2036,
+    "nmi_vs_ground_truth": 0.1783,
+    "clusters": [
+      {
+        "cluster_id": "Cluster A",
+        "size": 16,
+        "purity": 0.312,
+        "dominant_species_eval_only": "Psilopogon viridis",
+        "mean_altitude_m": 484.4,
+        "top_locality": "Munnar, Kerala",
+        "xc_ids": [
+          "100796",
+          "44892",
+          "191903",
+          "208787",
+          "404417",
+          "346525",
+          "454347",
+          "403058",
+          "216656",
+          "195147",
+          "232802",
+          "295483",
+          "44872",
+          "545230",
+          "548366",
+          "44870"
+        ]
+      },
+      {
+        "cluster_id": "Cluster B",
+        "size": 18,
+        "purity": 0.611,
+        "dominant_species_eval_only": "Ocyceros griseus",
+        "mean_altitude_m": 122.9,
+        "top_locality": "Bardez (near  Penha de Fran\u00e7a), North Goa, Goa",
+        "xc_ids": [
+          "443128",
+          "30662",
+          "267365",
+          "724560",
+          "991830",
+          "1097803",
+          "195148",
+          "205911",
+          "369371",
+          "777836",
+          "1159670",
+          "42321",
+          "296773",
+          "1160646",
+          "125500",
+          "197740",
+          "1079638",
+          "980909"
+        ]
+      },
+      {
+        "cluster_id": "Cluster C",
+        "size": 31,
+        "purity": 0.258,
+        "dominant_species_eval_only": "Ocyceros griseus",
+        "mean_altitude_m": 649.8,
+        "top_locality": "Vythiry (near  Pookode), Wayanad, Kerala",
+        "xc_ids": [
+          "574712",
+          "621038",
+          "614948",
+          "825806",
+          "369211",
+          "548373",
+          "474095",
+          "574615",
+          "1160387",
+          "189113",
+          "184640",
+          "116552",
+          "197118",
+          "256284",
+          "307706",
+          "503422",
+          "1099277",
+          "140250",
+          "473489",
+          "135398",
+          "498560",
+          "369373",
+          "498561",
+          "1159671",
+          "125716",
+          "547572",
+          "659329",
+          "1159802",
+          "536448",
+          "980950",
+          "1074454"
+        ]
+      }
+    ],
+    "scatter_2d": [
+      {
+        "id": "100796",
+        "kind": "biological",
+        "cluster": "Cluster A",
+        "species": "Myophonus horsfieldii",
+        "locality": "Munnar, Kerala",
+        "altitude_m": 1500.0,
+        "x": 11.9,
+        "y": 44.06
+      },
+      {
+        "id": "574712",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Myophonus horsfieldii",
+        "locality": "Bhimashankar, Pune, Maharashtra",
+        "altitude_m": 950.0,
+        "x": 10.3,
+        "y": 44.39
+      },
+      {
+        "id": "621038",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Myophonus horsfieldii",
+        "locality": "Munnar, Kerala",
+        "altitude_m": 1600.0,
+        "x": 24.04,
+        "y": 25.19
+      },
+      {
+        "id": "443128",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Myophonus horsfieldii",
+        "locality": "Bardez (near  Penha de Fran\u00e7a), North Goa, Goa",
+        "altitude_m": 40.0,
+        "x": 12.56,
+        "y": 36.72
+      },
+      {
+        "id": "44892",
+        "kind": "biological",
+        "cluster": "Cluster A",
+        "species": "Myophonus horsfieldii",
+        "locality": "Top Slip, Indira Gandhi National Park, Coimbatore, Tamil Nadu",
+        "altitude_m": 751.0,
+        "x": 7.91,
+        "y": 35.52
+      },
+      {
+        "id": "614948",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Myophonus horsfieldii",
+        "locality": "Iyerpadi, Coimbatore, Tamil Nadu",
+        "altitude_m": 1300.0,
+        "x": 12.72,
+        "y": 35.03
+      },
+      {
+        "id": "825806",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Ficedula nigrorufa",
+        "locality": "Cairn Hill Forest, Ooty, The Nilgiris County, Tamil Nadu",
+        "altitude_m": 2200.0,
+        "x": 9.3,
+        "y": 39.72
+      },
+      {
+        "id": "369211",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Ficedula nigrorufa",
+        "locality": "Munnar, Idukki County, Kerala",
+        "altitude_m": 1530.0,
+        "x": 23.68,
+        "y": 31.41
+      },
+      {
+        "id": "548373",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Ficedula nigrorufa",
+        "locality": "Kodaikanal, Dindigul, Tamil Nadu",
+        "altitude_m": 2100.0,
+        "x": 53.42,
+        "y": 33.19
+      },
+      {
+        "id": "474095",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Turdus simillimus",
+        "locality": "Cairn Hill Forest, Ooty, Nilgiris, Tamil Nadu",
+        "altitude_m": 2200.0,
+        "x": 23.27,
+        "y": 29.26
+      },
+      {
+        "id": "574615",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Turdus simillimus",
+        "locality": "Valvan Dam, Lonavala",
+        "altitude_m": 600.0,
+        "x": 23.61,
+        "y": 77.76
+      },
+      {
+        "id": "1160387",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Turdus simillimus",
+        "locality": "Koyana WLS",
+        "altitude_m": 619.0,
+        "x": 32.77,
+        "y": 27.21
+      },
+      {
+        "id": "189113",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Turdus simillimus",
+        "locality": "Sinhgad Payatha (near  Aatekar Vasti), Pune, Maharashtra",
+        "altitude_m": 700.0,
+        "x": 16.21,
+        "y": 55.55
+      },
+      {
+        "id": "184640",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Dicrurus paradiseus",
+        "locality": "Dongurli Thane (near  Chorla), North Goa, Goa",
+        "altitude_m": 320.0,
+        "x": 13.99,
+        "y": 32.83
+      },
+      {
+        "id": "30662",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Dicrurus paradiseus",
+        "locality": "Kumarakom Bird Reserve, Kerala",
+        "altitude_m": 0.0,
+        "x": 12.32,
+        "y": 33.96
+      },
+      {
+        "id": "116552",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Dicrurus paradiseus",
+        "locality": "Panbari Forest, Golaghat, Assam",
+        "altitude_m": 100.0,
+        "x": 18.07,
+        "y": 45.45
+      },
+      {
+        "id": "191903",
+        "kind": "biological",
+        "cluster": "Cluster A",
+        "species": "Dicrurus paradiseus",
+        "locality": "Ganjem, North Goa, Goa",
+        "altitude_m": 30.0,
+        "x": 9.54,
+        "y": 39.71
+      },
+      {
+        "id": "197118",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Dicrurus paradiseus",
+        "locality": "Bondla Wildlife Sanctuary , North Goa, Goa",
+        "altitude_m": 320.0,
+        "x": 35.93,
+        "y": 28.58
+      },
+      {
+        "id": "208787",
+        "kind": "biological",
+        "cluster": "Cluster A",
+        "species": "Dicrurus paradiseus",
+        "locality": "Bardez (near  Calangute), North Goa, Goa",
+        "altitude_m": 10.0,
+        "x": 8.03,
+        "y": 47.74
+      },
+      {
+        "id": "256284",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Dicrurus paradiseus",
+        "locality": "Karnala Bird Sanctuary, Raigad, Maharashtra",
+        "altitude_m": 260.0,
+        "x": 14.75,
+        "y": 34.86
+      },
+      {
+        "id": "267365",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Dicrurus paradiseus",
+        "locality": "Nilambur, Malappuram, Kerala",
+        "altitude_m": 30.0,
+        "x": 13.54,
+        "y": 37.3
+      },
+      {
+        "id": "404417",
+        "kind": "biological",
+        "cluster": "Cluster A",
+        "species": "Dicrurus paradiseus",
+        "locality": "Singinawa Jungle Lodge, outskirts of Kanha Tiger Reserve, near Baihar, Balaghat, Madhya Pradesh",
+        "altitude_m": 550.0,
+        "x": 11.76,
+        "y": 48.25
+      },
+      {
+        "id": "724560",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Dicrurus paradiseus",
+        "locality": "Diglipur_Seven_Families_small_village_north_Andaman_India",
+        "altitude_m": 6.0,
+        "x": 8.96,
+        "y": 36.47
+      },
+      {
+        "id": "991830",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Dicrurus paradiseus",
+        "locality": "Kalatang, South Andaman County, Andaman and Nicobar Islands",
+        "altitude_m": 120.0,
+        "x": 13.44,
+        "y": 37.99
+      },
+      {
+        "id": "346525",
+        "kind": "biological",
+        "cluster": "Cluster A",
+        "species": "Glaucidium radiatum",
+        "locality": "Bardez (near  Penha de Fran\u00e7a), North Goa, Goa",
+        "altitude_m": 40.0,
+        "x": 8.27,
+        "y": 39.88
+      },
+      {
+        "id": "454347",
+        "kind": "biological",
+        "cluster": "Cluster A",
+        "species": "Glaucidium radiatum",
+        "locality": "Thane, Maharashtra",
+        "altitude_m": 140.0,
+        "x": 6.0,
+        "y": 40.86
+      },
+      {
+        "id": "307706",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Glaucidium radiatum",
+        "locality": "Khotigao, Uttara Kannada, Goa",
+        "altitude_m": 10.0,
+        "x": 7.72,
+        "y": 36.92
+      },
+      {
+        "id": "503422",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Glaucidium radiatum",
+        "locality": "Mallapuzhassery, Pathanamthitta, Kerala",
+        "altitude_m": 10.0,
+        "x": 34.69,
+        "y": 22.8
+      },
+      {
+        "id": "1099277",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Glaucidium radiatum",
+        "locality": "Kottayam",
+        "altitude_m": 30.1,
+        "x": 17.49,
+        "y": 59.61
+      },
+      {
+        "id": "403058",
+        "kind": "biological",
+        "cluster": "Cluster A",
+        "species": "Glaucidium radiatum",
+        "locality": "Lucknow, Lucknow, Uttar Pradesh",
+        "altitude_m": 120.0,
+        "x": 7.49,
+        "y": 44.9
+      },
+      {
+        "id": "1097803",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Glaucidium radiatum",
+        "locality": "Kottayam",
+        "altitude_m": 30.1,
+        "x": 10.64,
+        "y": 37.47
+      },
+      {
+        "id": "140250",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Ocyceros griseus",
+        "locality": "Murbad, Thane, Maharashtra",
+        "altitude_m": 70.0,
+        "x": 15.5,
+        "y": 53.99
+      },
+      {
+        "id": "195148",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Ocyceros griseus",
+        "locality": "Betki-Khandola, North Goa, Goa",
+        "altitude_m": 50.0,
+        "x": 10.8,
+        "y": 36.65
+      },
+      {
+        "id": "205911",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Ocyceros griseus",
+        "locality": "Khandas, Raigad, Maharashtra",
+        "altitude_m": 150.0,
+        "x": 19.53,
+        "y": 33.25
+      },
+      {
+        "id": "216656",
+        "kind": "biological",
+        "cluster": "Cluster A",
+        "species": "Ocyceros griseus",
+        "locality": "Molem National Park, Goa",
+        "altitude_m": 100.0,
+        "x": 6.42,
+        "y": 41.18
+      },
+      {
+        "id": "369371",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Ocyceros griseus",
+        "locality": "Idamalayer Dam Road, Idukki County, Kerala",
+        "altitude_m": 124.0,
+        "x": 11.36,
+        "y": 34.11
+      },
+      {
+        "id": "473489",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Ocyceros griseus",
+        "locality": "Thattekad Bird Sanctuary--Urulanthanni, Idukki County, Kerala",
+        "altitude_m": 60.0,
+        "x": 8.46,
+        "y": 39.18
+      },
+      {
+        "id": "777836",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Ocyceros griseus",
+        "locality": "Cotigao Wildlife Sanctuary (near  Khotigao), Goa",
+        "altitude_m": 70.0,
+        "x": 11.06,
+        "y": 36.09
+      },
+      {
+        "id": "1159670",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Ocyceros griseus",
+        "locality": "Tilari Reserve Forest, Sindhudurg",
+        "altitude_m": 79.0,
+        "x": 13.52,
+        "y": 38.77
+      },
+      {
+        "id": "135398",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Ocyceros griseus",
+        "locality": "Doddathota, Dakshina Kannada, Karnataka",
+        "altitude_m": 160.0,
+        "x": 26.32,
+        "y": 53.51
+      },
+      {
+        "id": "42321",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Ocyceros griseus",
+        "locality": "Salim Ali Bird Sanctuary,Thattakkad, Ernakulam",
+        "altitude_m": 800.0,
+        "x": 7.63,
+        "y": 36.97
+      },
+      {
+        "id": "498560",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Ocyceros griseus",
+        "locality": "Vythiry (near  Pookode), Wayanad, Kerala",
+        "altitude_m": 800.0,
+        "x": 21.55,
+        "y": 39.3
+      },
+      {
+        "id": "296773",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Ocyceros griseus",
+        "locality": "Dandeli, Uttara Kannada, Karnataka",
+        "altitude_m": 200.0,
+        "x": 10.25,
+        "y": 37.75
+      },
+      {
+        "id": "1160646",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Ocyceros griseus",
+        "locality": "Thattekkad Bird Sanctuary--General Area",
+        "altitude_m": 53.0,
+        "x": 20.54,
+        "y": 30.45
+      },
+      {
+        "id": "369373",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Ocyceros griseus",
+        "locality": "Thattekad, Ernakulam County, Kerala",
+        "altitude_m": 47.0,
+        "x": 82.82,
+        "y": 6.0
+      },
+      {
+        "id": "125500",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Ocyceros griseus",
+        "locality": "Molem National Park, Goa",
+        "altitude_m": 100.0,
+        "x": 14.43,
+        "y": 37.53
+      },
+      {
+        "id": "195147",
+        "kind": "biological",
+        "cluster": "Cluster A",
+        "species": "Ocyceros griseus",
+        "locality": "Betki-Khandola, North Goa, Goa",
+        "altitude_m": 50.0,
+        "x": 6.52,
+        "y": 39.92
+      },
+      {
+        "id": "498561",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Ocyceros griseus",
+        "locality": "Vythiry (near  Pookode), Wayanad, Kerala",
+        "altitude_m": 800.0,
+        "x": 94.0,
+        "y": 46.84
+      },
+      {
+        "id": "1159671",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Ocyceros griseus",
+        "locality": "Tilari Reserve Forest, Sindhudurg",
+        "altitude_m": 79.0,
+        "x": 18.51,
+        "y": 49.56
+      },
+      {
+        "id": "125716",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Ocyceros griseus",
+        "locality": "Molem National Park, Goa",
+        "altitude_m": 100.0,
+        "x": 31.96,
+        "y": 28.63
+      },
+      {
+        "id": "197740",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Ocyceros griseus",
+        "locality": "Tambdi Surla, Bhagwan Mahaveer Wildlife Sanctuary, Goa",
+        "altitude_m": 190.0,
+        "x": 11.45,
+        "y": 35.18
+      },
+      {
+        "id": "1079638",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Ocyceros griseus",
+        "locality": "Netravali WLS, South Goa, Goa",
+        "altitude_m": 90.0,
+        "x": 11.13,
+        "y": 37.9
+      },
+      {
+        "id": "232802",
+        "kind": "biological",
+        "cluster": "Cluster A",
+        "species": "Psilopogon viridis",
+        "locality": "Molem National Park, Goa",
+        "altitude_m": 100.0,
+        "x": 6.83,
+        "y": 42.25
+      },
+      {
+        "id": "295483",
+        "kind": "biological",
+        "cluster": "Cluster A",
+        "species": "Psilopogon viridis",
+        "locality": "Manipal, Udupi, Karnataka",
+        "altitude_m": 100.0,
+        "x": 7.47,
+        "y": 38.28
+      },
+      {
+        "id": "44872",
+        "kind": "biological",
+        "cluster": "Cluster A",
+        "species": "Psilopogon viridis",
+        "locality": "Bodi Ghat",
+        "altitude_m": 650.0,
+        "x": 6.12,
+        "y": 42.43
+      },
+      {
+        "id": "545230",
+        "kind": "biological",
+        "cluster": "Cluster A",
+        "species": "Psilopogon viridis",
+        "locality": "Thiruvaniyoor, Ernakulam, Kerala",
+        "altitude_m": 10.0,
+        "x": 8.05,
+        "y": 45.31
+      },
+      {
+        "id": "547572",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Psilopogon viridis",
+        "locality": "National Centre for Biological Sciences (NCBS), GKVK Campus, Karnataka",
+        "altitude_m": 933.0,
+        "x": 12.51,
+        "y": 36.2
+      },
+      {
+        "id": "548366",
+        "kind": "biological",
+        "cluster": "Cluster A",
+        "species": "Psilopogon viridis",
+        "locality": "Kodaikanal, Dindigul, Tamil Nadu",
+        "altitude_m": 2100.0,
+        "x": 9.77,
+        "y": 44.9
+      },
+      {
+        "id": "659329",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Psilopogon viridis",
+        "locality": "Manjalpadde, Mangalore, Dakshina Kannada, Karnataka",
+        "altitude_m": 10.0,
+        "x": 14.12,
+        "y": 51.33
+      },
+      {
+        "id": "1159802",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Culicicapa ceylonensis",
+        "locality": "Tungareshwar entrance, Maharashtra, IN (19.41, 72.892)",
+        "altitude_m": 75.0,
+        "x": 46.92,
+        "y": 28.2
+      },
+      {
+        "id": "536448",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Culicicapa ceylonensis",
+        "locality": "Yuksom, Sikkim",
+        "altitude_m": 1700.0,
+        "x": 27.62,
+        "y": 46.14
+      },
+      {
+        "id": "44870",
+        "kind": "biological",
+        "cluster": "Cluster A",
+        "species": "Culicicapa ceylonensis",
+        "locality": "Munnar, Kerala",
+        "altitude_m": 1500.0,
+        "x": 6.42,
+        "y": 41.19
+      },
+      {
+        "id": "980950",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Hoplobatrachus tigerinus",
+        "locality": "Cachar (near  Silcoorie Grant), Hills and Barak Valley Division, Assam",
+        "altitude_m": 80.0,
+        "x": 16.08,
+        "y": 37.4
+      },
+      {
+        "id": "1074454",
+        "kind": "biological",
+        "cluster": "Cluster C",
+        "species": "Polypedates maculatus",
+        "locality": "Kalahandi (near  Jakham), Southern Division, Odisha",
+        "altitude_m": 380.0,
+        "x": 18.01,
+        "y": 24.69
+      },
+      {
+        "id": "980909",
+        "kind": "biological",
+        "cluster": "Cluster B",
+        "species": "Microhyla ornata",
+        "locality": "Cachar (near  Silcoorie Grant), Hills and Barak Valley Division, Assam",
+        "altitude_m": 80.0,
+        "x": 11.52,
+        "y": 38.7
+      },
+      {
+        "id": "5-117773-A-16.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "wind",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 8.77,
+        "y": 51.48
+      },
+      {
+        "id": "5-156999-A-19.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "thunderstorm",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 12.0,
+        "y": 54.22
+      },
+      {
+        "id": "5-156999-B-19.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "thunderstorm",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 7.54,
+        "y": 48.81
+      },
+      {
+        "id": "5-156999-C-19.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "thunderstorm",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 7.14,
+        "y": 48.46
+      },
+      {
+        "id": "5-156999-D-19.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "thunderstorm",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 8.48,
+        "y": 50.3
+      },
+      {
+        "id": "5-156999-E-19.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "thunderstorm",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 11.87,
+        "y": 58.49
+      },
+      {
+        "id": "5-157204-A-16.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "wind",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 6.14,
+        "y": 44.89
+      },
+      {
+        "id": "5-157204-B-16.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "wind",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 6.14,
+        "y": 44.88
+      },
+      {
+        "id": "5-170338-A-41.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "chainsaw",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 17.03,
+        "y": 66.36
+      },
+      {
+        "id": "5-170338-B-41.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "chainsaw",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 18.81,
+        "y": 67.21
+      },
+      {
+        "id": "5-171653-A-41.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "chainsaw",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 16.87,
+        "y": 58.02
+      },
+      {
+        "id": "5-179496-A-16.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "wind",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 33.03,
+        "y": 81.82
+      },
+      {
+        "id": "5-179496-B-16.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "wind",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 43.35,
+        "y": 94.0
+      },
+      {
+        "id": "5-181766-A-10.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "rain",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 29.19,
+        "y": 74.86
+      },
+      {
+        "id": "5-185579-A-41.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "chainsaw",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 11.45,
+        "y": 56.99
+      },
+      {
+        "id": "5-185579-B-41.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "chainsaw",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 17.45,
+        "y": 66.13
+      },
+      {
+        "id": "5-188495-A-19.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "thunderstorm",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 8.07,
+        "y": 48.14
+      },
+      {
+        "id": "5-188655-A-10.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "rain",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 15.76,
+        "y": 66.05
+      },
+      {
+        "id": "5-192191-A-19.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "thunderstorm",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 12.56,
+        "y": 54.41
+      },
+      {
+        "id": "5-193339-A-10.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "rain",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 15.58,
+        "y": 61.67
+      },
+      {
+        "id": "5-194892-A-10.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "rain",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 17.65,
+        "y": 65.76
+      },
+      {
+        "id": "5-195557-A-19.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "thunderstorm",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 17.91,
+        "y": 64.09
+      },
+      {
+        "id": "5-195710-A-10.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "rain",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 12.25,
+        "y": 54.15
+      },
+      {
+        "id": "5-198321-A-10.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "rain",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 29.17,
+        "y": 74.01
+      },
+      {
+        "id": "5-202898-A-10.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "rain",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 14.96,
+        "y": 40.88
+      },
+      {
+        "id": "5-203739-A-10.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "rain",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 23.11,
+        "y": 66.6
+      },
+      {
+        "id": "5-209992-A-44.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "engine",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 8.36,
+        "y": 50.42
+      },
+      {
+        "id": "5-209992-B-44.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "engine",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 11.66,
+        "y": 58.48
+      },
+      {
+        "id": "5-216370-A-41.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "chainsaw",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 23.66,
+        "y": 67.63
+      },
+      {
+        "id": "5-216370-B-41.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "chainsaw",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 16.33,
+        "y": 61.21
+      },
+      {
+        "id": "5-217186-A-16.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "wind",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 17.58,
+        "y": 69.55
+      },
+      {
+        "id": "5-217186-B-16.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "wind",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 23.27,
+        "y": 83.59
+      },
+      {
+        "id": "5-217186-C-16.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "wind",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 24.32,
+        "y": 93.83
+      },
+      {
+        "id": "5-222524-A-41.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "chainsaw",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 25.61,
+        "y": 71.29
+      },
+      {
+        "id": "5-232272-A-44.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "engine",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 15.69,
+        "y": 63.43
+      },
+      {
+        "id": "5-235507-A-44.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "engine",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 24.88,
+        "y": 68.84
+      },
+      {
+        "id": "5-240671-A-44.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "engine",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 10.32,
+        "y": 52.65
+      },
+      {
+        "id": "5-243773-A-44.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "engine",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 20.41,
+        "y": 79.32
+      },
+      {
+        "id": "5-243773-B-44.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "engine",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 11.86,
+        "y": 58.88
+      },
+      {
+        "id": "5-243783-A-44.wav",
+        "kind": "noise_artefact",
+        "cluster": "Environmental Noise",
+        "species": "engine",
+        "locality": "Environmental Artefact",
+        "altitude_m": 0.0,
+        "x": 20.83,
+        "y": 77.87
+      }
+    ]
+  },
+  "trends": {
+    "elevation_bands": [
+      {
+        "band": "0\u2013500 m (Lowland)",
+        "clips": 135,
+        "species_richness": 11,
+        "unknown_clips": 25
+      },
+      {
+        "band": "500\u20131,000 m (Foothill)",
+        "clips": 47,
+        "species_richness": 9,
+        "unknown_clips": 5
+      },
+      {
+        "band": "1,000\u20131,500 m (Mid-elevation)",
+        "clips": 7,
+        "species_richness": 3,
+        "unknown_clips": 0
+      },
+      {
+        "band": "1,500+ m (Montane Shola)",
+        "clips": 38,
+        "species_richness": 5,
+        "unknown_clips": 10
+      }
+    ],
+    "monthly_activity": [
+      {
+        "month": 1,
+        "birds": 29,
+        "amphibians": 0,
+        "unknown": 6
+      },
+      {
+        "month": 2,
+        "birds": 30,
+        "amphibians": 2,
+        "unknown": 7
+      },
+      {
+        "month": 3,
+        "birds": 23,
+        "amphibians": 0,
+        "unknown": 8
+      },
+      {
+        "month": 4,
+        "birds": 43,
+        "amphibians": 0,
+        "unknown": 4
+      },
+      {
+        "month": 5,
+        "birds": 14,
+        "amphibians": 2,
+        "unknown": 4
+      },
+      {
+        "month": 6,
+        "birds": 8,
+        "amphibians": 2,
+        "unknown": 1
+      },
+      {
+        "month": 7,
+        "birds": 7,
+        "amphibians": 2,
+        "unknown": 0
+      },
+      {
+        "month": 8,
+        "birds": 9,
+        "amphibians": 4,
+        "unknown": 4
+      },
+      {
+        "month": 9,
+        "birds": 4,
+        "amphibians": 4,
+        "unknown": 1
+      },
+      {
+        "month": 10,
+        "birds": 4,
+        "amphibians": 3,
+        "unknown": 0
+      },
+      {
+        "month": 11,
+        "birds": 22,
+        "amphibians": 0,
+        "unknown": 2
+      },
+      {
+        "month": 12,
+        "birds": 15,
+        "amphibians": 0,
+        "unknown": 3
+      }
+    ],
+    "unknown_hotspots": [
+      {
+        "locality": "Kodaikanal",
+        "count": 4
+      },
+      {
+        "locality": "Molem National Park",
+        "count": 3
+      },
+      {
+        "locality": "Cairn Hill Forest",
+        "count": 2
+      },
+      {
+        "locality": "Ooty",
+        "count": 2
+      },
+      {
+        "locality": "Betki-Khandola",
+        "count": 2
+      },
+      {
+        "locality": "Idamalayer Dam Road",
+        "count": 2
+      },
+      {
+        "locality": "Thattekad Bird Sanctuary--Urulanthanni",
+        "count": 2
+      },
+      {
+        "locality": "Tilari Reserve Forest",
+        "count": 2
+      }
+    ]
+  },
+  "confusion_matrix_known_test": {
+    "labels": [
+      "Culicicapa ceylonensis",
+      "Dicrurus paradiseus",
+      "Duttaphrynus melanostictus",
+      "Glaucidium radiatum",
+      "Hoplobatrachus tigerinus",
+      "Microhyla ornata",
+      "Myophonus horsfieldii",
+      "Polypedates maculatus",
+      "Psilopogon viridis",
+      "Turdus simillimus"
+    ],
+    "matrix": [
+      [
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        6,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        7,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        7,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    ]
+  }
+}

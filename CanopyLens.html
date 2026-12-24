@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="CanopyLens — Multimodal India biodiversity discovery and unknown species recognition for Indian birds and amphibians, combining bioacoustics, pretrained ResNet50 camera-trap vision, and Open-Meteo elevation metadata.">
+<title>CanopyLens — India Multimodal Biodiversity Discovery</title>
+<link rel="stylesheet" href="static/app.css">
+</head>
+<body>
+<div class="tour-hud" id="tour-hud" aria-label="Virtual tour navigation">
+  <div class="tour-hud-left">
+    <span class="brand-dot"></span>
+    <span class="tour-brand">CanopyLens</span>
+    <span class="tour-sep" aria-hidden="true">/</span>
+    <span class="tour-counter" id="tour-counter">00 &middot; Welcome</span>
+  </div>
+  <div class="tour-hud-right">
+    <a class="tour-enter-btn" id="tour-enter-btn" href="#overview">Enter <span aria-hidden="true">&rarr;</span></a>
+  </div>
+  <div class="tour-progress-bar" id="tour-progress-bar"></div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#overview"><span class="brand-dot"></span>CanopyLens</a>
+    <nav class="nav-links" id="main-nav">
+      <a href="#overview">Overview</a>
+      <a href="#explore">Explore</a>
+      <a href="#discovery">Discovery</a>
+      <a href="#studio">Live Studio</a>
+      <a href="#lab">Soundscape Lab</a>
+      <a href="#evidence">Evidence</a>
+      <a href="#tour">Tour</a>
+    </nav>
+  </div>
+  <div class="scroll-progress" id="scroll-progress"></div>
+</header>
+
+<main>
+  <section id="tour" class="page">
+    <h1>Inside CanopyLens — Interactive Virtual Walkthrough</h1>
+    <p>CanopyLens is a multimodal biodiversity discovery and unknown species recognition platform for Indian birds and amphibians (OOTY HACKS 2026 — Mission 02: Beyond the Canopy). On first open, visitors experience a 6-chapter scroll-triggered sticky browser tour showcasing every section and how to use it, with a persistent top-right <strong>Enter &rarr;</strong> button to jump straight into the main website.</p>
+    <ol>
+      <li><strong>01 · Overview (#overview):</strong> Living Canopy hero, live benchmarks, 4-stage pipeline, and searchable 12-species India Wildlife Atlas.</li>
+      <li><strong>02 · Explore (#explore):</strong> Listen &amp; Thresholds, India Sound Map (Google Maps Satellite/Terrain/Road), Camera-Trap gallery, and Raw Dataset.</li>
+      <li><strong>03 · Discovery (#discovery):</strong> Review Queue, Unsupervised Unknown Clusters (Cluster A/B/C), and Ecological Trends.</li>
+      <li><strong>04 · Live Studio (#studio):</strong> Camera + Mic live capture, Audio/Photo Upload, and Video + Audio temporal fusion.</li>
+      <li><strong>05 · Soundscape Lab (#lab):</strong> Forest Stress-Test Mixer (rain, chainsaw, wind, blur, camera rescue) and Guess Game.</li>
+      <li><strong>06 · Evidence (#evidence):</strong> Model Report (modality ablation &amp; 7&times;7 confusion matrix) and Data, Adaption AI &amp; Licences audit.</li>
+    </ol>
+    <p><a href="#overview">Enter CanopyLens &rarr;</a> &middot; Plain-text summary for LLMs: <a href="/llms.txt">/llms.txt</a></p>
+  </section>
+
+  <section id="overview" class="page">
+    <h2>The WILDLIFE — CanopyLens Overview</h2>
+    <p>Hear the forest. Admit the unknown. Multimodal bioacoustics and pretrained ResNet50 camera-trap intelligence for Indian birds and amphibians — built over a living sunlit forest canopy hero with scroll parallax, diagonal volumetric sunbeams, drifting sunlit pollen motes canvas, and gliding bird silhouettes.</p>
+    <ul>
+      <li><strong>Multimodal Known Accuracy:</strong> 91.2% (57 held-out test clips, incl. 12/12 Anura amphibian test clips)</li>
+      <li><strong>Unknown Detection AUROC:</strong> 0.868 multimodal (vs. 0.617 audio-only)</li>
+      <li><strong>ResNet50 Vision Only:</strong> 90% clean / 80% blurred + occluded (max wrong confidence capped at 68.3%)</li>
+      <li><strong>Environmental Noise Rejected:</strong> 100%</li>
+    </ul>
+    <h3>4-Stage Architecture Pipeline</h3>
+    <ol>
+      <li><strong>01 Measure:</strong> Mel-spectrogram acoustics (136-dim), pretrained ResNet50 embeddings (2048-dim), and Open-Meteo elevation.</li>
+      <li><strong>02 Filter:</strong> Separates rain, wind, chainsaws, and engines before species scoring begins.</li>
+      <li><strong>03 Fuse:</strong> Entropy-gated fusion resolves cross-modal conflicts and flags unfamiliar taxa.</li>
+      <li><strong>04 Explain:</strong> Prioritizes novel clusters with Adaption-grounded ecological reasoning.</li>
+    </ol>
+    <h3>India Wildlife Atlas (12 Species · 100% India · 2 Held-Out Unknowns)</h3>
+    <ul>
+      <li><strong>Birds (Known, 6):</strong> Malabar whistling thrush (<em>Myophonus horsfieldii</em>), Indian blackbird (<em>Turdus simillimus</em>), Greater racket-tailed drongo (<em>Dicrurus paradiseus</em>), Jungle owlet (<em>Glaucidium radiatum</em>), White-cheeked barbet (<em>Psilopogon viridis</em>), Grey-headed canary-flycatcher (<em>Culicicapa ceylonensis</em>).</li>
+      <li><strong>Amphibians (Known, 4 — grouped as Anura):</strong> Asian common toad (<em>Duttaphrynus melanostictus</em>), Indian bullfrog (<em>Hoplobatrachus tigerinus</em>), Common Indian tree frog (<em>Polypedates maculatus</em>), Ornate narrow-mouthed frog (<em>Microhyla ornata</em>).</li>
+      <li><strong>Held-Out Unknowns (Test Only, 2):</strong> Black-and-orange flycatcher (<em>Ficedula nigrorufa</em>), Malabar grey hornbill (<em>Ocyceros griseus</em>).</li>
+    </ul>
+  </section>
+
+  <section id="explore" class="page">
+    <h2>Explore Field Data</h2>
+    <p>Sub-tabs: <strong>Listen &amp; Thresholds</strong> (57 known test + 40 held-out unknown clips, mel-spectrograms, 2.5s sliding-window timeline, live novelty &amp; confidence sliders with Default / High-Recall / High-Precision presets), <strong>Sound Map</strong> (embedded Google Maps Satellite/Terrain/Road with species-colored pins and inline audio), <strong>Camera-Trap</strong> (clean vs. blurred + foliage occlusion ResNet50 toggle), and <strong>Raw Dataset</strong> (Xeno-canto v3 metadata table).</p>
+  </section>
+
+  <section id="discovery" class="page">
+    <h2>Discovery &amp; Triage</h2>
+    <p>Sub-tabs: <strong>Review Queue</strong> (priority-sorted inline audio review with ecological explanation and fuzzy search), <strong>Unknown Clusters</strong> (48 unfamiliar test clips clustered via KMeans over ResNet50 + acoustic embeddings; NMI 0.333, Cluster A 60% pure, Cluster B 100% pure, Cluster C 28.6% pure), and <strong>Ecological Trends</strong> (elevation bands, India unknown hotspots, and monthly bird vs. monsoon amphibian calling activity).</p>
+  </section>
+
+  <section id="studio" class="page">
+    <h2>Live AI Studio</h2>
+    <p>Sub-tabs: <strong>Camera + Mic</strong> (live webcam &amp; 3-second microphone capture with multi-animal left/right/center ResNet50 region scan), <strong>Audio / Photo Upload</strong> (with latitude, longitude, and elevation inputs), and <strong>Video + Audio</strong> (temporal keyframe + audio track fusion). Note: Live PyTorch inference runs on the local FastAPI backend (<code>http://localhost:8001</code>).</p>
+  </section>
+
+  <section id="lab" class="page">
+    <h2>Soundscape Lab</h2>
+    <p>Sub-tabs: <strong>Forest Stress-Test Mixer</strong> (mixes primary + overlapping species with rain, chainsaw, wind, and camera blur to compare Audio-only vs. Multimodal rescue side by side; local FastAPI backend) and <strong>Guess Game</strong> (interactive listening quiz on held-out Indian test clips).</p>
+  </section>
+
+  <section id="evidence" class="page">
+    <h2>Evidence &amp; Transparency</h2>
+    <h3>Modality Ablation (57 Known Test + 40 Held-Out Unknown)</h3>
+    <ul>
+      <li>Audio only — LogReg baseline: 64.9%</li>
+      <li>Audio only — Calibrated RBF-SVM: 70.2% (Unknown AUROC 0.617)</li>
+      <li>Vision only — ResNet50 (blurred + occluded): 80.0%</li>
+      <li>Vision only — ResNet50 (clean iNaturalist): 90.0%</li>
+      <li>Audio + Pretrained Vision (Entropy-Gated): 91.2% (Unknown AUROC 0.868)</li>
+      <li>Audio + Vision + Ecological Metadata (India): 91.2% (12/12 Indian amphibian test clips correct)</li>
+    </ul>
+    <h3>Adaption AI &amp; Data Hygiene</h3>
+    <p>237 verified 100% India wildlife clips (8 non-India clips removed), 40 environmental noise clips, 240 Creative Commons iNaturalist photos, 0 training clips exposed in demos. 150 non-ND clips / 87 CC-ND clips (streamed unmodified from Xeno-canto). Adaption AI upgraded 9 raw 1-line field notes into structured ecological profiles (Grade D &rarr; B, 4.0 &rarr; 7.1, answer quality 1.89 &rarr; 8.67).</p>
+    <p>Machine-readable files: <a href="/llms.txt">/llms.txt</a> &middot; <a href="/static/app.css">/static/app.css</a> &middot; <a href="/static/app.js">/static/app.js</a> &middot; <a href="/vercel_bundle.json">/vercel_bundle.json</a></p>
+  </section>
+</main>
+
+<footer>
+  <span>CanopyLens · India Wildlife Bioacoustics &amp; Camera-Trap AI</span>
+  <span>Xeno-canto v3 · iNaturalist CC · Open-Meteo Elevation · ResNet50 + Audio SVM</span>
+</footer>
+
+<script src="static/app.js"></script>
+</body>
+</html>

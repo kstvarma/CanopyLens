@@ -8,7 +8,7 @@ already learned. CanopyLens aims to sort each observation into one of
 four groups: **known**, **possibly new**, **noise** or **uncertain**,
 so scientists can review the unusual ones first.
 
-**Live demo:** 
+**Live demo:** https://canopylens-chaitanya-4d11.vercel.app/
 
 **Data sources:** Xeno-canto, iNaturalist, Open-Meteo
 
